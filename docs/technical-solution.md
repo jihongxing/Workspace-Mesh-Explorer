@@ -476,6 +476,50 @@ UI Frame
 
 这样可以保持 WME 的“状态中枢”定位，不破坏主架构纯净度。
 
+## 16.4 AI IDE 演进预留
+
+如果项目后续沿“AI 原生编程工作台”方向演进，建议在现有架构之上新增以下层次：
+
+- Editable Buffer Layer
+  - 承载文件编辑、未保存状态、本地 patch 与冲突提示
+- Diff / Patch Workflow Layer
+  - 承载 AI 生成变更、用户 review、accept / reject、局部采纳
+- Task Runner Layer
+  - 承载终端命令、构建、测试、lint 与脚本执行
+- Diagnostics Layer
+  - 汇总编译错误、lint 结果、测试失败并映射回文件与行号
+- Agent Runtime Layer
+  - 承载大模型会话、子任务调度、上下文装配与长期执行
+- Spec Orchestration Layer
+  - 对接 JiSpec，将 spec 转为 task、code、verify 闭环
+- Semantic Index Layer
+  - 承载项目语义索引、符号关系、跨文件引用跳转与会话记忆
+
+建议原则：
+
+- 这些层次在 v1 不强行落地，但后续扩展时应尽量以独立模块接入
+- Viewer、State、EventBus 应避免写死为只读模型，以便未来平滑接入编辑与 patch 能力
+- Task Runner、Diagnostics 与 Agent Runtime 应共享统一的任务上下文模型，避免后期多套执行链并存
+
+## 16.5 未来关键模块方向
+
+若进入 AI IDE 阶段，建议新增或扩展以下模块：
+
+- `src/editor/`
+  - 文本编辑、buffer、selection、undo/redo、保存策略
+- `src/diff/`
+  - patch 模型、diff 渲染、accept / reject 工作流
+- `src/terminal/`
+  - 命令执行、日志输出、任务面板
+- `src/diagnostics/`
+  - 编译错误、lint、测试结果聚合
+- `src/agent/`
+  - 对话状态、子任务、模型调用、上下文记忆
+- `src/spec/`
+  - JiSpec 视图、任务映射、验收追踪
+- `src/index/`
+  - 语义索引、引用关系、项目知识缓存
+
 ## 17. 技术结论
 
 WME 最适合采用“egui + notify + 状态中心 + 事件总线”的纯 Rust 架构。这个方案足够轻量，能够支撑 v1 的多项目浏览与状态同步目标，同时也为未来扩展为开发者工作空间的状态中枢提供清晰的演进路径。
