@@ -31,6 +31,7 @@ pub fn render(ui: &mut egui::Ui, state: &mut crate::app::state::AppState) {
         });
     } else {
         let mut switch_to: Option<String> = None;
+        let mut remove_project: Option<String> = None;
 
         for (id, name, status) in projects {
             let is_active = active_id.as_deref() == Some(id.as_str());
@@ -48,15 +49,27 @@ pub fn render(ui: &mut egui::Ui, state: &mut crate::app::state::AppState) {
                     ProjectStatus::Broken => egui::RichText::new(&name).color(egui::Color32::RED),
                 };
 
-                if ui.selectable_label(is_active, text).clicked() {
+                let response = ui.selectable_label(is_active, text);
+                if response.clicked() {
                     switch_to = Some(id.clone());
                 }
+
+                response.context_menu(|ui| {
+                    if ui.button("Remove Project").clicked() {
+                        remove_project = Some(id.clone());
+                        ui.close_menu();
+                    }
+                });
             });
         }
 
         // Apply project switch after iteration
         if let Some(id) = switch_to {
-            let _ = state.workspace.switch_project(&id);
+            let _ = state.switch_project(&id);
+        }
+
+        if let Some(id) = remove_project {
+            let _ = state.remove_project(&id);
         }
     }
 
@@ -64,7 +77,7 @@ pub fn render(ui: &mut egui::Ui, state: &mut crate::app::state::AppState) {
 
     if ui.button("+ Add Project").clicked() {
         if let Some(path) = rfd::FileDialog::new().pick_folder() {
-            match state.workspace.add_project(path.clone()) {
+            match state.add_project(path.clone()) {
                 Ok(id) => log::info!("Successfully added project: {}", id),
                 Err(e) => log::error!("Failed to add project: {}", e),
             }

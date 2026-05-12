@@ -161,6 +161,23 @@ impl WorkspaceManager {
         self.active_project_id.as_deref()
     }
 
+    pub fn project_paths(&self) -> Vec<PathBuf> {
+        let mut paths: Vec<PathBuf> = self
+            .projects
+            .values()
+            .map(|project| project.path.clone())
+            .collect();
+        paths.sort();
+        paths
+    }
+
+    pub fn active_project_path(&self) -> Option<PathBuf> {
+        self.active_project_id
+            .as_ref()
+            .and_then(|id| self.projects.get(id))
+            .map(|project| project.path.clone())
+    }
+
     /// Generate a unique project ID from path
     fn generate_project_id(&self, path: &Path) -> String {
         let base_id = path

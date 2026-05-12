@@ -1,3 +1,4 @@
+pub mod persistence;
 pub mod state;
 pub mod tab_manager;
 pub mod workspace;
@@ -5,9 +6,16 @@ pub mod workspace;
 use eframe::egui;
 use state::AppState;
 
-#[derive(Default)]
 pub struct WorkspaceMeshApp {
     state: AppState,
+}
+
+impl Default for WorkspaceMeshApp {
+    fn default() -> Self {
+        Self {
+            state: AppState::load(),
+        }
+    }
 }
 
 impl eframe::App for WorkspaceMeshApp {
@@ -19,5 +27,11 @@ impl eframe::App for WorkspaceMeshApp {
 
         // Request repaint for continuous event polling
         ctx.request_repaint();
+    }
+}
+
+impl Drop for WorkspaceMeshApp {
+    fn drop(&mut self) {
+        self.state.persist_workspace_session();
     }
 }
